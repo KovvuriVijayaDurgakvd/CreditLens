@@ -189,6 +189,28 @@ set CREDITLENS_DEBUG=0
 - The project has not been established as fair, unbiased, secure for production lending, or compliant with lending regulations.
 - Do not use this prototype to make real credit decisions.
 
+## Automated Testing
+
+CreditLens includes an automated test suite built using Python's `unittest` framework and Flask's test client.
+
+### Run the tests
+
+```cmd
+python -m unittest test_app -v
+```
+
+### Test coverage
+
+The test suite verifies:
+
+1. Homepage availability.
+2. Successful prediction for valid applicant details.
+3. Rejection of missing inputs.
+4. Rejection of invalid numeric inputs.
+5. Rejection of invalid categorical inputs.
+6. Enforcement of the loan-to-income ratio limit.
+
+**Latest test result:** 6 tests passed successfully.
 ## Repository Notes
 
 The `.pkl` files are required to run the web application. Keep the trained model and preprocessor together because the preprocessor transforms form inputs into the feature representation expected by the trained model.
