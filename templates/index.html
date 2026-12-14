@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CreditLens - Credit Risk Predictor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1d4ed8, #2563eb);
+            padding: 30px;
+        }
+
+        .container {
+            width: 520px;
+            max-width: 100%;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            color: white;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 34px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #dbeafe;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border: 2px solid #38bdf8;
+        }
+
+        input[readonly] {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .ratio-value {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #dbeafe;
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(to right, #06b6d4, #2563eb);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(37,99,235,0.6);
+        }
+
+        .note {
+            margin-top: 18px;
+            color: #dbeafe;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .error {
+            color: #fecaca;
+            background: rgba(127, 29, 29, 0.35);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>CreditLens</h1>
+
+    <p class="subtitle">
+        Machine Learning Based Credit Risk Analysis
+    </p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form action="/predict" method="POST">
+
+        <div class="input-group">
+            <label>Applicant Age</label>
+            <input
+                type="number"
+                name="person_age"
+                placeholder="Example: 25"
+                min="18"
+                max="100"
+                step="1"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label>Annual Income</label>
+            <input
+                type="number"
+                name="person_income"
+                placeholder="Example: 50000"
+                min="1"
+                step="0.01"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label>Home Ownership Status</label>
+            <select name="person_home_ownership" required>
+                <option value="RENT">Rent</option>
+                <option value="OWN">Own House</option>
+                <option value="MORTGAGE">Mortgage</option>
+                <option value="OTHER">Other</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Employment Experience (Years)</label>
+            <input
+                type="number"
+                name="person_emp_length"
+                placeholder="Example: 3"
+                min="0"
+                max="100"
+                step="0.1"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label>Loan Purpose</label>
+            <select name="loan_intent" required>
+                <option value="MEDICAL">Medical</option>
+                <option value="PERSONAL">Personal</option>
+                <option value="EDUCATION">Education</option>
+                <option value="VENTURE">Business Venture</option>
+                <option value="HOMEIMPROVEMENT">Home Improvement</option>
+                <option value="DEBTCONSOLIDATION">Debt Consolidation</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Requested Loan Amount</label>
+            <input
+                type="number"
+                name="loan_amnt"
+                id="loanAmount"
+                placeholder="Example: 10000"
+                min="1"
+                step="0.01"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label>Loan Amount as Percentage of Annual Income</label>
+
+            <input
+                type="text"
+                id="ratioDisplay"
+                value="0.00%"
+                readonly
+            >
+
+            <input
+                type="hidden"
+                name="loan_percent_income"
+                id="hiddenRatio"
+            >
+
+            <p class="ratio-value">
+                Calculated automatically using annual income and loan amount.
+            </p>
+        </div>
+
+        <div class="input-group">
+            <label>Previous Loan Default History</label>
+            <select name="cb_person_default_on_file" required>
+                <option value="N">No</option>
+                <option value="Y">Yes</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Credit History Length (Years)</label>
+            <input
+                type="number"
+                name="cb_person_cred_hist_length"
+                placeholder="Example: 4"
+                min="0"
+                max="100"
+                step="1"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Analyze Credit Risk
+        </button>
+
+    </form>
+
+    <p class="note">
+        This tool provides an educational machine-learning estimate.
+        It is not a loan approval or rejection decision.
+    </p>
+
+</div>
+
+<script>
+    const incomeInput = document.querySelector(
+        '[name="person_income"]'
+    );
+
+    const loanInput = document.getElementById("loanAmount");
+
+    const ratioDisplay = document.getElementById("ratioDisplay");
+
+    const hiddenRatio = document.getElementById("hiddenRatio");
+
+    function calculateRatio() {
+
+        const income = Number(incomeInput.value);
+        const loan = Number(loanInput.value);
+
+        if (
+            income > 0 &&
+            loan > 0 &&
+            Number.isFinite(income) &&
+            Number.isFinite(loan)
+        ) {
+            const ratio = loan / income;
+
+            ratioDisplay.value =
+                (ratio * 100).toFixed(2) + "%";
+
+            hiddenRatio.value = ratio.toString();
+
+        } else {
+
+            ratioDisplay.value = "0.00%";
+            hiddenRatio.value = "";
+        }
+    }
+
+    incomeInput.addEventListener("input", calculateRatio);
+
+    loanInput.addEventListener("input", calculateRatio);
+
+</script>
+
+</body>
+</html>
